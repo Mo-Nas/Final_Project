@@ -55,8 +55,8 @@ int main(void)
         else if(speed == 0)
         {
             MOTOR_STOP();
-            IND_setEmergencyStop();
-            cmd_str = "Cmd:IDLE";
+            IND_setStop();
+            cmd_str = "Cmd:IDL";
         }
         else if (reverse_dir)
         {

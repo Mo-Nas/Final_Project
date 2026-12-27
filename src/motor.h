@@ -4,5 +4,6 @@
 void MOTOR_init(void);
 void MOTOR_CLK_W (uint8_t speed);
 void MOTOR_CCLK_W (uint8_t speed);
+void MOTOR_STOP (void);
 
 #endif

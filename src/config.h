@@ -1,7 +1,7 @@
 #ifndef CONFIG_H
 #define CONFIG_H
 
-#define F_CPU 8000000UL
+#define F_CPU 1000000UL
 
 //LCD Pins 
 #define LCD_DDR DDRC

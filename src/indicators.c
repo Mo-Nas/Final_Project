@@ -42,3 +42,9 @@ void IND_setEmergencyStop(void)
     SET_BIT(IND_PORT, LED_RED_PIN);
     SET_BIT(IND_PORT, BUZZER_PIN);
 }
+
+void IND_setStop(void)
+{
+    IND_setIdle();
+    SET_BIT(IND_PORT, LED_RED_PIN);
+}

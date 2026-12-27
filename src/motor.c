@@ -21,14 +21,14 @@ void MOTOR_init(void)
     OCR0 = 0; 
 }
 
-void MOTOR_CLK_W (uint8_t speed)
+void MOTOR_CCLK_W (uint8_t speed)
 {
     SET_BIT(MOTOR_PORT, MOTOR_IN1_PIN);
     CLR_BIT(MOTOR_PORT, MOTOR_IN2_PIN);
     OCR0 = speed; // Set the PWM duty cycle
 }
 
-void MOTOR_CCLK_W (uint8_t speed)
+void MOTOR_CLK_W (uint8_t speed)
 {
     CLR_BIT(MOTOR_PORT, MOTOR_IN1_PIN);
     SET_BIT(MOTOR_PORT, MOTOR_IN2_PIN);
