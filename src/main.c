@@ -10,6 +10,7 @@
 #include "encoder.h"
 #include "buttons.h"
 #include "indicators.h"
+#include "pd.h"
 
 static void SW_init(void)
 {
@@ -29,20 +30,35 @@ int main(void)
     SW_init();
     MOTOR_init();
     IND_init();
+    PD_init();
 
     sei(); // Enable global interrupts
 
     uint8_t lcd_tick = 20; // Start at 20 so the LCD draws immediately on first loop
+    uint8_t pd_tick = PD_UPDATE_TICKS; // Compute immediately as soon as motor starts
+    uint8_t pwm = 0;
+    uint8_t prev_reverse_dir = !GET_BIT(BTN_PIN, SW_DIR_PIN);
 
     while (1)
     {
         //Read speed buttons and control switches (active-LOW)
         BTN_updateSpeed();
         uint8_t speed = BTN_getSpeed();
-        uint8_t pwm = (uint8_t)(((uint16_t)speed * 255) / 130);
+        uint16_t target_rpm = (uint16_t)((((uint32_t)speed * MOTOR_MAX_RPM) + 50UL) / 100UL);
+        if ((speed > 0U) && (target_rpm == 0U))
+        {
+            target_rpm = 1U;
+        }
 
         uint8_t stop_active = !GET_BIT(SW_PIN, SW_STOP_PIN);
         uint8_t reverse_dir = !GET_BIT(SW_PIN, SW_DIR_PIN);
+
+        if (reverse_dir != prev_reverse_dir)
+        {
+            PD_reset();
+            pd_tick = PD_UPDATE_TICKS;
+            prev_reverse_dir = reverse_dir;
+        }
 
         //Drive motor from switches + button speed
         const char *cmd_str;
@@ -50,25 +66,41 @@ int main(void)
         {
             MOTOR_STOP();
             IND_setEmergencyStop();
+            PD_reset();
+            pd_tick = PD_UPDATE_TICKS;
+            pwm = 0;
             cmd_str = "E-STOP";
         } 
         else if(speed == 0)
         {
             MOTOR_STOP();
             IND_setStop();
+            PD_reset();
+            pd_tick = PD_UPDATE_TICKS;
+            pwm = 0;
             cmd_str = "IDL";
-        }
-        else if (reverse_dir)
-        {
-            MOTOR_CCLK_W(pwm);
-            IND_setCCW();
-            cmd_str = "CCW";
         }
         else
         {
-            MOTOR_CLK_W(pwm);
-            IND_setCW();
-            cmd_str = "CW ";
+            if (pd_tick >= PD_UPDATE_TICKS)
+            {
+                pd_tick = 0;
+                pwm = PD_compute(target_rpm, ENCODER_get_rpm());
+            }
+            pd_tick++;
+
+            if (reverse_dir)
+            {
+                MOTOR_CCLK_W(pwm);
+                IND_setCCW();
+                cmd_str = "CCW";
+            }
+            else
+            {
+                MOTOR_CLK_W(pwm);
+                IND_setCW();
+                cmd_str = "CW ";
+            }
         }
 
         //Refresh LCD every ~200 ms
