@@ -27,13 +27,16 @@
 #define BTN_DEC_PIN     PA1 //decrease speed
 
 //switches
-#define SW_DIR_PIN     PA2 //reverse direction
-#define SW_STOP_PIN    PA3 //Stop
+#define SW_DDR         DDRD
+#define SW_PORT        PORTD
+#define SW_PIN         PIND
+#define SW_DIR_PIN     PD5 //reverse direction
+#define SW_STOP_PIN    PD6 //Stop
 
 // GA25-370 Quadrature Hall Encoder (Port D)
 #define ENC_DDR         DDRD
 #define ENC_PORT        PORTD
-#define ENC_PIN         PIND
+#define ENC_PIN         PIND    
 #define ENC_PHASE_A_PIN PD2 // INT0 - Yellow wire (Phase A)
 #define ENC_PHASE_B_PIN PD3 // INT1 - Green wire (Phase B)
 

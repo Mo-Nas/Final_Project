@@ -14,10 +14,10 @@
 static void SW_init(void)
 {
     // Configure direction and stop switches as inputs with internal pull-ups
-    CLR_BIT(BTN_DDR, SW_DIR_PIN);
-    CLR_BIT(BTN_DDR, SW_STOP_PIN);
-    SET_BIT(BTN_PORT, SW_DIR_PIN);
-    SET_BIT(BTN_PORT, SW_STOP_PIN);
+    CLR_BIT(SW_DDR, SW_DIR_PIN);
+    CLR_BIT(SW_DDR, SW_STOP_PIN);
+    SET_BIT(SW_PORT, SW_DIR_PIN);
+    SET_BIT(SW_PORT, SW_STOP_PIN);
 }
 
 int main(void)
@@ -39,10 +39,10 @@ int main(void)
         //Read speed buttons and control switches (active-LOW)
         BTN_updateSpeed();
         uint8_t speed = BTN_getSpeed();
-        uint8_t pwm = (uint8_t)(((uint16_t)speed * 255) / 100);
+        uint8_t pwm = (uint8_t)(((uint16_t)speed * 255) / 130);
 
-        uint8_t stop_active = !GET_BIT(BTN_PIN, SW_STOP_PIN);
-        uint8_t reverse_dir = !GET_BIT(BTN_PIN, SW_DIR_PIN);
+        uint8_t stop_active = !GET_BIT(SW_PIN, SW_STOP_PIN);
+        uint8_t reverse_dir = !GET_BIT(SW_PIN, SW_DIR_PIN);
 
         //Drive motor from switches + button speed
         const char *cmd_str;
@@ -50,25 +50,25 @@ int main(void)
         {
             MOTOR_STOP();
             IND_setEmergencyStop();
-            cmd_str = "Cmd:E-STOP";
+            cmd_str = "E-STOP";
         } 
         else if(speed == 0)
         {
             MOTOR_STOP();
             IND_setStop();
-            cmd_str = "Cmd:IDL";
+            cmd_str = "IDL";
         }
         else if (reverse_dir)
         {
             MOTOR_CCLK_W(pwm);
             IND_setCCW();
-            cmd_str = "Cmd:CCW";
+            cmd_str = "CCW";
         }
         else
         {
             MOTOR_CLK_W(pwm);
             IND_setCW();
-            cmd_str = "Cmd:CW ";
+            cmd_str = "CW ";
         }
 
         //Refresh LCD every ~200 ms
@@ -97,13 +97,13 @@ int main(void)
 
             // Row 1 (16 chars): Commanded speed (%) and switch state
             lcd_command(0x80);
-            snprintf(lcd_buffer, sizeof(lcd_buffer), "Spd:%3u%% %s", speed, cmd_str);
+            snprintf(lcd_buffer, sizeof(lcd_buffer), "C-RPM:%-3lu %-6s", (unsigned long)(speed), cmd_str);
             lcd_print(lcd_buffer);
 
             // Row 2 (16 chars): Measured encoder RPM and detected direction
             lcd_command(0xC0);
-            //%-5lu for left-aligned 5-digit unsigned long
-            snprintf(lcd_buffer, sizeof(lcd_buffer), "RPM:%-5lu E:%s", (unsigned long)rpm, enc_str);
+         
+            snprintf(lcd_buffer, sizeof(lcd_buffer), "E-RPM:%-3lu %-6s", (unsigned long)rpm, enc_str);
             lcd_print(lcd_buffer);
         }
 

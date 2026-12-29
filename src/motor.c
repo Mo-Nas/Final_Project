@@ -13,9 +13,9 @@ void MOTOR_init(void)
     SET_BIT(MOTOR_DDR, MOTOR_ENA_PIN);
 
     //Timer0 Config for PWM
-    TCCR0 |= (1 << WGM01) | (1 << WGM00); //Fast PWM 
+    TCCR0 |= (1 << WGM00); //Phase Correct PWM Mode
     TCCR0 |= (1 << COM01); //Noninverting
-    TCCR0 |= (1 << CS01) | (1 << CS00); //prescaler 64 (PWM = 488 Hz)
+    TCCR0 |= (1 << CS00); //prescaler 1 (PWM =  Hz)
 
     //making sure we start with 0% duty cycle
     OCR0 = 0; 
@@ -36,8 +36,8 @@ void MOTOR_CLK_W (uint8_t speed)
 }
 
 void MOTOR_STOP(void)
-{
+{   
+    OCR0 = 0;
     CLR_BIT(MOTOR_PORT, MOTOR_IN1_PIN);
     CLR_BIT(MOTOR_PORT, MOTOR_IN2_PIN);
-    OCR0 = 0;
 }

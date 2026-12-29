@@ -7,7 +7,7 @@
 
 #define BTN_DEBOUNCE_MS 20
 #define BTN_SPEED_MIN   0
-#define BTN_SPEED_MAX   100
+#define BTN_SPEED_MAX   130
 #define BTN_SPEED_STEP  5
 
 static uint8_t BTN_speed = 0;
