@@ -45,7 +45,6 @@ int main(void)
         //Read speed buttons and control switches (active-LOW)
         BTN_updateSpeed();
         uint8_t speed = BTN_getSpeed();
-        uint8_t target_rpm = speed; 
 
         uint8_t stop_active = !GET_BIT(SW_PIN, SW_STOP_PIN);
         uint8_t reverse_dir = !GET_BIT(SW_PIN, SW_DIR_PIN);
@@ -82,7 +81,7 @@ int main(void)
             if (pd_tick >= PD_UPDATE_TICKS)
             {
                 pd_tick = 0;
-                pwm = PD_compute(target_rpm, ENCODER_get_rpm());
+                pwm = PD_compute(speed, ENCODER_get_rpm());
             }
             pd_tick++;
 
