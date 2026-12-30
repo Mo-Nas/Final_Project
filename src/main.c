@@ -3,6 +3,7 @@
 #include <avr/interrupt.h>
 #include <util/delay.h>
 #include <stdio.h>
+#include <stdint.h>
 
 #include "BIT_MATH.h"
 #include "LCD.h"
@@ -37,18 +38,14 @@ int main(void)
     uint8_t lcd_tick = 20; // Start at 20 so the LCD draws immediately on first loop
     uint8_t pd_tick = PD_UPDATE_TICKS; // Compute immediately as soon as motor starts
     uint8_t pwm = 0;
-    uint8_t prev_reverse_dir = !GET_BIT(BTN_PIN, SW_DIR_PIN);
+    uint8_t prev_reverse_dir = !GET_BIT(SW_PIN, SW_DIR_PIN);
 
     while (1)
     {
         //Read speed buttons and control switches (active-LOW)
         BTN_updateSpeed();
         uint8_t speed = BTN_getSpeed();
-        uint16_t target_rpm = (uint16_t)((((uint32_t)speed * MOTOR_MAX_RPM) + 50UL) / 100UL);
-        if ((speed > 0U) && (target_rpm == 0U))
-        {
-            target_rpm = 1U;
-        }
+        uint8_t target_rpm = speed; 
 
         uint8_t stop_active = !GET_BIT(SW_PIN, SW_STOP_PIN);
         uint8_t reverse_dir = !GET_BIT(SW_PIN, SW_DIR_PIN);
@@ -114,11 +111,11 @@ int main(void)
 
             if (enc_dir == ENCODER_DIR_CW)
             {
-                enc_str = "CW  ";
+                enc_str = "CW";
             }
             else if (enc_dir == ENCODER_DIR_CCW)
             {
-                enc_str = "CCW ";
+                enc_str = "CCW";
             }
             else
             {

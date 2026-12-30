@@ -8,8 +8,8 @@
 #define MOTOR_MAX_RPM    130U
 
 // PD controller gains (tuned for 200 ms encoder update period)
-#define PD_KP            0.8f   // Proportional gain: reacts to current RPM error
-#define PD_KD            0.5f   // Derivative gain: damps rapid error changes / overshoot
+#define PD_KP            0.9f   // Proportional gain: reacts to current RPM error
+#define PD_KD            0.4f   // Derivative gain: damps rapid error changes / overshoot
 
 // PD sample period in 10 ms main-loop ticks: 20 * 10 ms = 200 ms
 // Matches Timer1's 200 ms encoder update rate in encoder.c
